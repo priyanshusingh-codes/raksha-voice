@@ -1,16 +1,17 @@
 // "Backend" and cache. fetchSnapshot() simulates a network call over the demo data.
 // The cache is plain localStorage written after each successful sync. This is NOT a
 // service worker: reloading the page while truly offline will not load the app shell.
-import { DEMO_ALERT, DEMO_SHELTERS } from '../data/demoData.js';
+import { DEMO_ALERT } from '../data/demoData.js';
+import { DDMP_SHELTERS } from '../data/kendraparaShelters.js';
 
-const KEY = 'raksha-demo-cache-v1';
+const KEY = 'raksha-ddmp-cache-v2';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// TODO: replace with real fetches (alert feed + shelter registry).
+// Shelter locations come from the static DDMP dataset; alerts remain simulated.
 export async function fetchSnapshot({ simulateError = false } = {}) {
   await wait(800);
   if (simulateError) throw new Error('Simulated sync failure (demo toggle).');
-  return { alert: DEMO_ALERT, shelters: DEMO_SHELTERS, syncedAt: new Date().toISOString() };
+  return { alert: DEMO_ALERT, shelters: DDMP_SHELTERS, syncedAt: new Date().toISOString() };
 }
 
 export function saveCache(snapshot) {

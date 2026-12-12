@@ -1,50 +1,47 @@
 import { useMemo, useState } from 'react';
-import { accessibilitySummary } from '../services/shelters.js';
-import { fmtTime } from '../services/offline.js';
+import { DDMP_SOURCE_URL } from '../data/kendraparaShelters.js';
+
+const mapsDirections = (s) => {
+  const destination = [s.village, s.panchayat, s.block, 'Kendrapara, Odisha, India'].filter(Boolean).join(', ');
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`;
+};
 
 export default function ShelterList({ shelters, language = 'en' }) {
   const [block, setBlock] = useState('');
   const [panchayat, setPanchayat] = useState('');
   const labels = language === 'or'
-    ? { title: 'ଆପଣଙ୍କ ଆଶ୍ରୟସ୍ଥଳୀ ଖୋଜନ୍ତୁ', note: 'ସମସ୍ତ ରେକର୍ଡ ନମୁନା ତଥ୍ୟ। ଦୂରତା ଆପଣଙ୍କ ଅବସ୍ଥାନରୁ ମାପାଯାଇନାହିଁ।', block: 'ବ୍ଲକ୍', gp: 'ଗ୍ରାମ ପଞ୍ଚାୟତ', here: 'ଆପଣଙ୍କ ପଞ୍ଚାୟତରେ', elsewhere: 'ବ୍ଲକର ଅନ୍ୟ ସ୍ଥାନରେ', cyclone: 'ବାତ୍ୟା ଆଶ୍ରୟସ୍ଥଳୀ', flood: 'ବନ୍ୟା ଆଶ୍ରୟସ୍ଥଳୀ', wheelchair: 'ହ୍ୱିଲଚେୟାର୍ ପ୍ରବେଶ', yes: 'ହଁ', no: 'ନା', unknown: 'ତାଲିକାଭୁକ୍ତ ନୁହେଁ', updated: 'ଅପଡେଟ୍', source: 'ଉତ୍ସ', sample: 'ନମୁନା', empty: 'ଏହି ନମୁନା ତଥ୍ୟରେ କୌଣସି ଆଶ୍ରୟସ୍ଥଳୀ ନାହିଁ।' }
-    : { title: 'Find your shelter', note: 'Sample/demo records. Distances are sample values, not measured from your location.', block: 'Block', gp: 'Gram Panchayat', here: 'In your panchayat', elsewhere: 'Elsewhere in your block', cyclone: 'Cyclone shelter', flood: 'Flood shelter', wheelchair: 'Wheelchair access', yes: 'yes', no: 'no', unknown: 'not listed', updated: 'Updated', source: 'Source', sample: 'sample', empty: 'No listed shelters match these selections in the sample data.' };
-  const blocks = useMemo(() => [...new Set(shelters.map((s) => s.block || 'Sample Block A'))].sort(), [shelters]);
+    ? { title: 'ଆଶ୍ରୟସ୍ଥଳୀ ଖୋଜନ୍ତୁ', note: 'କେନ୍ଦ୍ରାପଡ଼ା ଜିଲ୍ଲା ଯୋଜନାରେ ଥିବା ତାଲିକା। ଏହି ଡକ୍ୟୁମେଣ୍ଟରେ GPS ସ୍ଥାନାଙ୍କ, ଦୂରତା କିମ୍ବା ବର୍ତ୍ତମାନ ଖୋଲା ଅଛି କି ନାହିଁ ତଥ୍ୟ ନାହିଁ।', block: 'ବ୍ଲକ୍', gp: 'ଗ୍ରାମ ପଞ୍ଚାୟତ', all: 'ସମସ୍ତ ପଞ୍ଚାୟତ', village: 'ଗ୍ରାମ', category: 'ଶ୍ରେଣୀ', directions: 'Google Maps ରେ ଦିଗ ଦେଖନ୍ତୁ', caution: 'Maps ସଠିକ୍ ସ୍ଥାନ ଚିହ୍ନଟ କରିଛି କି ଯାଞ୍ଚ କରନ୍ତୁ। ଯିବା ପୂର୍ବରୁ ସ୍ଥାନୀୟ ପ୍ରଶାସନଙ୍କଠାରୁ ଆଶ୍ରୟସ୍ଥଳୀ ଖୋଲା ଓ ବ୍ୟବହାରଯୋଗ୍ୟ କି ନିଶ୍ଚିତ କରନ୍ତୁ।', source: 'ଅଧିକୃତ ଉତ୍ସ: କେନ୍ଦ୍ରାପଡ଼ା DDMP 2025-26, ମୁଦ୍ରିତ ପୃଷ୍ଠା 81–89', empty: 'ଏହି ଚୟନ ପାଇଁ କୌଣସି ରେକର୍ଡ ନାହିଁ।' }
+    : { title: 'Find a shelter', note: 'Locations listed in the Kendrapara district plan. The document does not provide GPS coordinates, distances, current opening status, or occupancy.', block: 'Block', gp: 'Gram Panchayat', all: 'All Gram Panchayats', village: 'Village', category: 'Listed type (MCS/MFS as shown in source)', directions: 'Get directions in Google Maps', caution: 'Check that Maps selected the correct place. Confirm locally that the shelter is open and usable before travelling.', source: 'Official source: Kendrapara DDMP 2025-26, printed pages 81–89', empty: 'No listed shelters match this selection.' };
+  const blocks = useMemo(() => [...new Set(shelters.map((s) => s.block))].sort(), [shelters]);
   const selectedBlock = blocks.includes(block) ? block : blocks[0] || '';
-  const inBlock = shelters.filter((s) => (s.block || 'Sample Block A') === selectedBlock);
-  const gps = [...new Set(inBlock.map((s) => s.panchayat || 'Sample GP 1'))].sort();
-  const selectedGp = gps.includes(panchayat) ? panchayat : gps[0] || '';
-  const local = inBlock.filter((s) => (s.panchayat || 'Sample GP 1') === selectedGp).sort((a, b) => a.distanceKm - b.distanceKm);
-  const nearby = inBlock.filter((s) => (s.panchayat || 'Sample GP 1') !== selectedGp).sort((a, b) => a.distanceKm - b.distanceKm);
-
-  const shelter = (s) => {
-    const access = s.accessibility?.wheelchairAccess;
-    const accessText = access === true ? labels.yes : access === false ? labels.no : labels.unknown;
-    return <li key={s.id} className="shelter-item"><div>
-      <h3>{s.name} <span className="tag">{labels.sample}</span></h3>
-      <p><span className="tag">{labels[s.type] || s.type}</span> · <strong>{s.distanceKm} km</strong> ({labels.sample})</p>
-      <p className="small">{s.address}</p>
-      <p className="small">{labels.wheelchair}: {accessText}{s.accessibility?.notes ? ` (${s.accessibility.notes})` : ''}</p>
-      <p className="small">{labels.source}: {s.source} (simulated) · {labels.updated} {fmtTime(s.updatedAt)} ({labels.sample}) · <a href={s.sourceUrl} target="_blank" rel="noreferrer">Source link (placeholder)</a></p>
-    </div></li>;
-  };
+  const inBlock = shelters.filter((s) => s.block === selectedBlock);
+  const gps = [...new Set(inBlock.map((s) => s.panchayat))].sort();
+  const selectedGp = panchayat === '' || !gps.includes(panchayat) ? '' : panchayat;
+  const shown = inBlock.filter((s) => !selectedGp || s.panchayat === selectedGp);
 
   return (
     <section aria-labelledby="sh-h">
-      <h2 id="sh-h">{labels.title}</h2>
+      <h2 id="sh-h">{labels.title} <span className="tag">{shelters.length} listed</span></h2>
       <p className="small">{labels.note}</p>
       <div className="row filters">
         <label className="grow">{labels.block}<select value={selectedBlock} onChange={(e) => { setBlock(e.target.value); setPanchayat(''); }}>
           {blocks.map((b) => <option key={b} value={b}>{b}</option>)}
         </select></label>
         <label className="grow">{labels.gp}<select value={selectedGp} onChange={(e) => setPanchayat(e.target.value)}>
+          <option value="">{labels.all}</option>
           {gps.map((gp) => <option key={gp} value={gp}>{gp}</option>)}
         </select></label>
       </div>
       <ul className="shelter-list">
-        <li className="group-label">{labels.here}</li>
-        {local.length ? local.map(shelter) : <li className="empty">—</li>}
-        {nearby.length > 0 && <><li className="group-label">{labels.elsewhere}</li>{nearby.map(shelter)}</>}
-        {inBlock.length === 0 && <li className="empty">{labels.empty}</li>}
+        {shown.map((s) => <li key={s.id} className="shelter-item"><div>
+          <h3>{s.village} <span className="tag">{s.facilityType}</span></h3>
+          <p className="small">{labels.gp}: <strong>{s.panchayat}</strong> · {labels.block}: <strong>{s.block}</strong></p>
+          <p className="small">{labels.category}: <strong>{s.facilityType}</strong></p>
+          <a className="btn" href={mapsDirections(s)} target="_blank" rel="noopener noreferrer">{labels.directions}</a>
+          <p className="small">{labels.caution}</p>
+          <p className="small">{labels.source} · <a href={`${DDMP_SOURCE_URL}#page=${s.sourcePrintPage + 5}`} target="_blank" rel="noopener noreferrer">View source PDF (PDF page {s.sourcePrintPage + 5})</a></p>
+        </div></li>)}
+        {shown.length === 0 && <li className="empty">{labels.empty}</li>}
       </ul>
     </section>
   );

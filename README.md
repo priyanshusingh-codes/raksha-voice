@@ -1,51 +1,46 @@
-# RAKSHA Voice (concept prototype)
+# RAKSHA Voice (proposed concept prototype)
 
-Proposed disaster-safety companion for HackOdisha 6.0, Team Army Ants. **All shelters, alerts, distances, timestamps and contacts are sample/demo data.** Gnani track requirements and API access are **unverified**; no Gnani service is connected and the voice flow is a labeled mock. Not for real emergencies.
+Proposed disaster-safety companion for HackOdisha 6.0, Team Army Ants. This prototype includes **117 shelter location records** transcribed from the Kendrapara District Disaster Management Plan 2025-26, printed pages 81-89. The plan gives village, Gram Panchayat, block, and MCS/MFS category; it does **not** provide GPS coordinates, distances, current opening status, occupancy, or accessibility. Shelter names and locations are for reference and must be confirmed locally. The alert, voice response, and family check-in are simulated. Gnani track requirements and API access are unverified; no Gnani service is connected. Not for real emergencies.
 
 ## Install and run
 Requires Node.js 18+ and npm.
-```
+
+```sh
 npm install
-npm run dev        # open the printed local URL (usually http://localhost:5173)
-npm run build && npm run preview   # production check
+npm run dev
+npm run build
+npm run preview
 ```
+
+## Shelter list and Google Maps
+- Shelter data is stored in `src/data/kendraparaShelters.js`, sourced from the official DDMP PDF linked in the interface.
+- The list can be filtered by block and Gram Panchayat.
+- “Get directions in Google Maps” opens a Maps directions URL with the village, Gram Panchayat, block, and Kendrapara, Odisha as the destination text. It needs no Maps API key.
+- Maps resolves the text to a place, so its result may be ambiguous or point to a village center rather than the shelter entrance. The plan provides no coordinates. Users must check the selected place and confirm that the shelter is open and usable with local authorities before travel.
+- The UI intentionally does not claim a shelter is nearest, open, accessible, or available. It omits committee names and phone numbers from the PDF.
 
 ## Environment, APIs, permissions, dependencies
-- Environment variables: **none**. API keys: **none**. External APIs called: **none**.
-- Browser permissions: **microphone only if** you press "Use browser microphone" (optional; the app works without it).
-- Dependencies: react, react-dom, vite, @vitejs/plugin-react (npm install needs network once; the app then runs with no network calls).
+- Environment variables: none. API keys: none. The directions action opens Google Maps; it does not embed a live map or query a Maps API.
+- Browser permissions: microphone only if the user presses “Use browser microphone” (optional).
+- Dependencies: React, React DOM, Vite, and the React Vite plugin. Network access is needed once to install packages; the app itself does not fetch an alert or shelter feed.
 
 ## Architecture
-The app is a React recreation of the supplied Ashraya-style HTML prototype. `App.jsx` owns loading/offline/error state, warning simulation and language selection. UI components render the alert, block/panchayat shelter list, voice interaction, family check-in and helplines. `services/offline.js` simulates a data fetch and stores the last snapshot in localStorage. Voice follows `VoicePanel -> voice adapter -> assistant.answer() -> reply (+ optional browser speech)`.
+`App.jsx` owns loading/offline/error state, warning simulation and language selection. `ShelterList.jsx` renders the cited district-plan records and directions links. `services/offline.js` simulates a fetch and stores the last snapshot in localStorage. Voice follows `VoicePanel -> mock voice adapter -> assistant.answer()`; family check-in records locally and sends nothing.
 
 | Implemented | Mocked / simulated |
 |---|---|
-| Block/panchayat shelter selection and distance sorting, accessibility display, loading/empty/error/offline states, localStorage cache with last-sync time, opt-in check-in flow, text and phrase fallback, optional browser speech APIs, English/Odia label toggle, simulated alert level | Network fetch (`fetchSnapshot` is a delay over demo data), alert issuer/source, shelter registry, voice ASR/TTS (mock adapter), intent understanding (keyword matching), check-in delivery (nothing is sent), offline mode (a toggle, not real connectivity). Odia coverage is partial and needs native review. |
+| 117 district-plan shelter locality records; block/GP filters; Google Maps directions links; official PDF source attribution; loading/empty/error/offline states; localStorage cache; opt-in local check-in; text and phrase fallback; optional browser speech; English/Odia label toggle | Alert issuer/content and warning state; network sync; voice ASR/TTS and intent understanding; check-in delivery; offline toggle. There is no service worker or hard-reload offline support. |
 
-## File-by-file: where to change things
-- `src/data/demoData.js`: **shelter data, alert content, contacts** (model documented at top).
-- `src/services/offline.js`: **alert source / data fetching** (replace `fetchSnapshot`) and **offline behavior** (cache). A real PWA needs a service worker (not included).
-- `src/services/shelters.js`: search/filter logic.
-- `src/services/checkin.js`: **family check-ins**. Real delivery needs a backend, consent storage, and a messaging provider.
-- `src/services/voice.js`: **Gnani adapter**. Add `gnaniAdapter` (TODO inside) with the same `{listen, speak}` shape, via a backend proxy.
-- `src/services/assistant.js`: reply logic (swap for real NLU; keep replies labeled non-official).
-- `src/components/*` and `src/styles.css`: **UI and Ashraya-inspired mobile layout**. `App.jsx` holds connectivity/loading state, demo controls and language toggle.
+## Manual demo
+1. Open the app and note the simulated alert and concept limitations.
+2. Choose a block and optionally a Gram Panchayat; inspect a village and its MCS/MFS source category.
+3. Click “Get directions in Google Maps”. Check the selected destination because the plan contains no coordinates.
+4. Ask the voice panel about the nearest shelter; the response explains why nearest cannot be calculated and directs the user to the list.
+5. Use the family check-in flow; it stores locally and sends nothing.
+6. Toggle offline to see the cached banner. The app shell itself will not load after a hard reload without network.
 
-## Manual demo script
-1. Open the app: see the "Sample / demo alert: simulated" card with simulated issuer and placeholder source link.
-2. In "Find your shelter", choose a sample block and gram panchayat. Shelter cards show sample distance, source, update time and accessibility status.
-3. Open a shelter's details (source/updated/accessibility are shown on each card).
-4. In "Ask RAKSHA", press "Try mock voice" (or a phrase, or type "nearest cyclone shelter"). The reply says it found a listed shelter 2.4 km away and to check district instructions, labeled non-official.
-5. In Family check-in, tick opt-in, pick a contact, press "Record check-in". State: saved on this device only, nothing sent.
-6. Tick "Simulate offline": a dashed "Cached information" banner shows the last-sync time and outdated warning. Tick "Simulate sync error" and untick offline to see the fallback; "Clear cache" + offline shows the empty state; sync error with no cache shows the error state with Retry.
+## Before real-world use
+Verify source data and updates with district authorities; obtain precise facility coordinates and current availability; implement official alert feeds, real offline/PWA support, secure consented check-in delivery, a server-side Gnani adapter if access is confirmed, and field testing with disaster-management and accessibility reviewers. Voice replies are generated demo text, never official guidance.
 
-## Known limitations / next steps before real-world use
-- Verify the actual track problem statement and Gnani API access; implement a real adapter server-side.
-- Real, authoritative alert and shelter feeds (with licensing, update cadence, and freshness checks); real geolocation and routing.
-- Real offline support (service worker, app-shell caching) and tested low-bandwidth behavior.
-- Real check-in delivery, consent, privacy, and abuse handling.
-- Multilingual voice (e.g. Odia/Hindi), accessibility audit, field testing, and review by disaster-management authorities.
-- Voice replies are keyword-matched demo text; never a source of official guidance.
-
-## Verification status
-Dependencies installed successfully using a project-local npm cache. `npm run build` passes. The development server starts and serves the app locally. The npm audit reported development-tool advisories in Vite/esbuild; production-only audit found no vulnerabilities. Visual and assistive-technology review remains to be done.
+## Verification
+`npm run build` is the project build check. Visual and field review are still required.
