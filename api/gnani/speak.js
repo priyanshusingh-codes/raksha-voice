@@ -5,8 +5,8 @@ export default async function handler(req, res) {
   try {
     authorizeSameOrigin(req);
     checkDemoRateLimit(req);
-    const apiKey = getGnaniKey(req);
-    if (!apiKey) return sendJson(res, 503, { error: 'Gnani is not configured on the server yet. Add GNANI_API_KEY in Vercel project settings.' });
+    const apiKey = getGnaniKey(req, 'tts');
+    if (!apiKey) return sendJson(res, 503, { error: 'Gnani is not configured on the server yet. Add a Gnani API key in Vercel project settings.' });
 
     const { text } = await readJson(req, 10_000);
     if (typeof text !== 'string' || !text.trim() || text.length > 2_048) return sendJson(res, 400, { error: 'Speech text must be between 1 and 2,048 characters.' });

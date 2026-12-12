@@ -8,16 +8,16 @@ import { fetchSnapshot, saveCache, loadCache, clearCache, fmtTime } from './serv
 const COPY = {
   en: {
     lang: 'ଓଡ଼ିଆ', online: 'Online (simulated)', offline: 'Offline (simulated)',
-    concept: 'Proposed concept prototype for HackOdisha 6.0, Team Army Ants. Shelter locations are transcribed from Kendrapara DDMP 2025-26; alerts and check-ins are simulated. Gnani speech recognition and voice output are integrated but need a server API key; answer logic stays local. No GPS coordinates or live shelter status are available. Gnani track requirements remain unverified. Not for real emergencies.',
+    concept: 'Proposed concept prototype for HackOdisha 6.0, Team Army Ants. Shelter locations are transcribed from Kendrapara DDMP 2025-26; alerts and check-ins are simulated. Gnani speech, LLM replies, and voice output are integrated but need server API key(s). No GPS coordinates or live shelter status are available. Gnani track requirements remain unverified. Not for real emergencies.',
     simulateOffline: 'Simulate offline', simulateError: 'Simulate sync error', warning: 'Simulate warning level', watch: 'Back to watch level', clear: 'Clear cache',
     loading: 'Loading shelter list and demo alert…', retry: 'Retry', noCache: 'You are offline and nothing is cached yet. Go online once to sync sample data, then switch offline again.',
     sync: 'Interface data loaded at', sample: 'Shelter locations are from the district plan; alert is simulated.', cached: 'Cached information', mayBeOld: 'It may be outdated. Reconnect and check official sources.',
     emergency: 'Emergency', control: 'District control room', district: 'Add your district number here',
-    footer: 'Offline limit: this demo caches data in localStorage but has no service worker, so a hard reload without network will not load the app. Gnani speech needs a server API key; check-in delivery is mocked.',
+    footer: 'Offline limit: this demo caches data in localStorage but has no service worker, so a hard reload without network will not load the app. Gnani services need server API key(s); check-in delivery is mocked.',
   },
   or: {
     lang: 'English', online: 'ଅନଲାଇନ୍ (ସିମୁଲେଟେଡ୍)', offline: 'ଅଫଲାଇନ୍ (ସିମୁଲେଟେଡ୍)',
-    concept: 'ହ୍ୟାକଓଡିଶା ୬.୦, ଟିମ୍ ଆର୍ମି ଆଣ୍ଟସ୍ ପାଇଁ ପ୍ରସ୍ତାବିତ ଧାରଣା ପ୍ରୋଟୋଟାଇପ୍। ଆଶ୍ରୟସ୍ଥଳୀ ସ୍ଥାନ DDMP 2025-26 ରୁ; ସତର୍କ ସୂଚନା ଓ ଚେକ୍-ଇନ୍ ଡେମୋ। Gnani ଭଏସ୍ ପାଇଁ ସର୍ଭର API କି ଆବଶ୍ୟକ; ଉତ୍ତର ତର୍କ ସ୍ଥାନୀୟ। GPS କିମ୍ବା ସଜୀବ ଆଶ୍ରୟସ୍ଥଳୀ ସ୍ଥିତି ନାହିଁ।',
+    concept: 'ହ୍ୟାକଓଡିଶା ୬.୦, ଟିମ୍ ଆର୍ମି ଆଣ୍ଟସ୍ ପାଇଁ ପ୍ରସ୍ତାବିତ ଧାରଣା ପ୍ରୋଟୋଟାଇପ୍। ଆଶ୍ରୟସ୍ଥଳୀ ସ୍ଥାନ DDMP 2025-26 ରୁ; ସତର୍କ ସୂଚନା ଓ ଚେକ୍-ଇନ୍ ଡେମୋ। Gnani ଭଏସ୍ ଓ LLM ପାଇଁ ସର୍ଭର API କି ଆବଶ୍ୟକ। GPS କିମ୍ବା ସଜୀବ ଆଶ୍ରୟସ୍ଥଳୀ ସ୍ଥିତି ନାହିଁ।',
     simulateOffline: 'ଅଫଲାଇନ୍ ଡେମୋ', simulateError: 'ସିଙ୍କ୍ ତ୍ରୁଟି ଡେମୋ', warning: 'ସତର୍କ ସ୍ତର ଡେମୋ', watch: 'ୱାଚ୍ ସ୍ତରକୁ ଫେରନ୍ତୁ', clear: 'କ୍ୟାଶ୍ ହଟାନ୍ତୁ',
     loading: 'ଆଶ୍ରୟସ୍ଥଳୀ ତାଲିକା ଓ ଡେମୋ ସତର୍କ ସୂଚନା ଲୋଡ୍ ହେଉଛି…', retry: 'ପୁଣି ଚେଷ୍ଟା', noCache: 'ଅଫଲାଇନ୍ ଅଛନ୍ତି ଏବଂ କ୍ୟାଶ୍ ନାହିଁ। ପ୍ରଥମେ ଅନଲାଇନ୍ ହୋଇ ସିଙ୍କ୍ କରନ୍ତୁ।',
     sync: 'ଇଣ୍ଟରଫେସ୍ ତଥ୍ୟ ଲୋଡ୍ ହୋଇଛି', sample: 'ଆଶ୍ରୟସ୍ଥଳୀ ତଥ୍ୟ ଜିଲ୍ଲା ଯୋଜନାରୁ; ସତର୍କ ସୂଚନା ଡେମୋ।', cached: 'କ୍ୟାଶ୍ ତଥ୍ୟ', mayBeOld: 'ଏହା ପୁରୁଣା ହୋଇପାରେ। ପ୍ରକୃତ ଉତ୍ସ ଯାଞ୍ଚ କରନ୍ତୁ.',

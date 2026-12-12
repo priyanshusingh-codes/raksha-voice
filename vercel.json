@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/gnani/transcribe.js": { "maxDuration": 60 },
+    "api/gnani/speak.js": { "maxDuration": 60 },
+    "api/gnani/answer.js": { "maxDuration": 60 }
+  }
+}

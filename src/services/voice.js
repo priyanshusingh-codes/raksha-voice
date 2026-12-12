@@ -86,6 +86,12 @@ export const gnaniAdapter = {
     if (!data.transcript?.trim()) throw new Error('Gnani did not detect speech. Please try again or type your question.');
     return { text: data.transcript.trim(), detectedLanguage: data.detectedLanguage };
   },
+  async answer(text) {
+    const response = await fetch('/api/gnani/answer', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }),
+    });
+    return readResponse(response);
+  },
   async speak(text) {
     const response = await fetch('/api/gnani/speak', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }),

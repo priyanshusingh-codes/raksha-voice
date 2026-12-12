@@ -48,6 +48,7 @@ export function checkDemoRateLimit(req) {
   }
 }
 
-export function getGnaniKey(req) {
-  return req.gnaniEnv?.GNANI_API_KEY || process.env.GNANI_API_KEY || '';
+export function getGnaniKey(req, service = '') {
+  const specific = service ? `GNANI_${service.toUpperCase()}_API_KEY` : '';
+  return (specific && (req.gnaniEnv?.[specific] || process.env[specific])) || req.gnaniEnv?.GNANI_API_KEY || process.env.GNANI_API_KEY || '';
 }

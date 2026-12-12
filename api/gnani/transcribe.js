@@ -5,8 +5,8 @@ export default async function handler(req, res) {
   try {
     authorizeSameOrigin(req);
     checkDemoRateLimit(req);
-    const apiKey = getGnaniKey(req);
-    if (!apiKey) return sendJson(res, 503, { error: 'Gnani is not configured on the server yet. Add GNANI_API_KEY in Vercel project settings.' });
+    const apiKey = getGnaniKey(req, 'stt');
+    if (!apiKey) return sendJson(res, 503, { error: 'Gnani is not configured on the server yet. Add a Gnani API key in Vercel project settings.' });
 
     const body = await readJson(req);
     if (typeof body.audioBase64 !== 'string' || body.audioBase64.length > 1_800_000) {
