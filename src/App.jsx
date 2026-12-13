@@ -68,24 +68,31 @@ export default function App() {
         <button className="ghost" onClick={() => { clearCache(); setReloadKey((k) => k + 1); }}>{c.clear}</button>
       </section>
 
-      {status === 'loading' && <p role="status" className="loading">{c.loading}</p>}
-      {status === 'error' && <div role="alert" className="error box"><p>{error}</p><button onClick={() => setReloadKey((k) => k + 1)}>{c.retry}</button></div>}
-      {status === 'empty' && <div className="empty box"><p>{c.noCache}</p></div>}
+      <div className="app-grid">
+        <div className="primary-column">
+          {status === 'loading' && <p role="status" className="loading">{c.loading}</p>}
+          {status === 'error' && <div role="alert" className="error box"><p>{error}</p><button onClick={() => setReloadKey((k) => k + 1)}>{c.retry}</button></div>}
+          {status === 'empty' && <div className="empty box"><p>{c.noCache}</p></div>}
 
-      {status === 'ready' && <>
-        {fromCache && <div role="status" className="cached box"><strong>{c.cached}</strong>: {fmtTime(snapshot.syncedAt)}. {c.mayBeOld} {error && `Sync failed (${error}); showing cached copy.`}</div>}
-        {!fromCache && <p className="small">{c.sync} {fmtTime(snapshot.syncedAt)}. {c.sample}</p>}
-        <div className={fromCache ? 'cachedwrap' : ''}>
-          <AlertBanner alert={snapshot.alert} warning={warning} language={lang} />
-          <ShelterList shelters={snapshot.shelters} language={lang} />
-          <VoicePanel snapshot={{ alert: snapshot.alert, shelters: snapshot.shelters, fromCache }} />
+          {status === 'ready' && <>
+            {fromCache && <div role="status" className="cached box"><strong>{c.cached}</strong>: {fmtTime(snapshot.syncedAt)}. {c.mayBeOld} {error && `Sync failed (${error}); showing cached copy.`}</div>}
+            {!fromCache && <p className="small sync-note">{c.sync} {fmtTime(snapshot.syncedAt)}. {c.sample}</p>}
+            <div className={fromCache ? 'cachedwrap' : 'safety-content'}>
+              <AlertBanner alert={snapshot.alert} warning={warning} language={lang} />
+              <ShelterList shelters={snapshot.shelters} language={lang} />
+            </div>
+          </>}
         </div>
-      </>}
-      <CheckIn online={online} />
-      <section aria-labelledby="helplines-title" className="helplines">
-        <h2 id="helplines-title">{c.emergency} / {lang === 'en' ? 'Helplines' : 'ହେଲ୍ପଲାଇନ୍'}</h2>
-        <ul><li><span>{lang === 'en' ? 'Emergency' : 'ଜରୁରୀକାଳୀନ'}</span><a className="btn" href="tel:112">112</a></li><li><span>{c.control}</span><small>{c.district}</small></li></ul>
-      </section>
+
+        <aside className="secondary-column">
+          {status === 'ready' && <VoicePanel snapshot={{ alert: snapshot.alert, shelters: snapshot.shelters, fromCache }} />}
+          <CheckIn online={online} />
+          <section aria-labelledby="helplines-title" className="helplines">
+            <h2 id="helplines-title">{c.emergency} / {lang === 'en' ? 'Helplines' : 'ହେଲ୍ପଲାଇନ୍'}</h2>
+            <ul><li><span>{lang === 'en' ? 'Emergency' : 'ଜରୁରୀକାଳୀନ'}</span><a className="btn" href="tel:112">112</a></li><li><span>{c.control}</span><small>{c.district}</small></li></ul>
+          </section>
+        </aside>
+      </div>
       <footer className="small">{c.footer}</footer>
     </main>
   );
